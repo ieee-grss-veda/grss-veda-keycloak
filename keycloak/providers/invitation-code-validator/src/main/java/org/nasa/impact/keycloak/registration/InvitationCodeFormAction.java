@@ -1,5 +1,6 @@
 package org.nasa.impact.keycloak.registration;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.keycloak.authentication.FormAction;
@@ -156,12 +157,19 @@ public class InvitationCodeFormAction implements FormAction {
     /**
      * Configuration for an invitation code.
      * Supports both "groupNames" (array) and legacy "groupName" (string).
+     *
+     * Unknown fields are ignored: every code lives in one realm attribute, so a
+     * strict parser would reject all codes realm-wide over one entry's extra field.
      */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class InvitationCodeConfig {
         private String groupName;
         private List<String> groupNames;
         private boolean enabled;
         private String description;
+        // Set only on codes the credit service registers for one of its
+        // projects; null on codes created any other way (e.g. set-invitation-codes.sh).
+        private String projectId;
 
         public InvitationCodeConfig() {
         }
@@ -210,6 +218,14 @@ public class InvitationCodeFormAction implements FormAction {
 
         public void setDescription(String description) {
             this.description = description;
+        }
+
+        public String getProjectId() {
+            return projectId;
+        }
+
+        public void setProjectId(String projectId) {
+            this.projectId = projectId;
         }
     }
 }

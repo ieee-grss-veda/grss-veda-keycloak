@@ -26,6 +26,7 @@ Keycloak deployment for the GRSS VEDA project, managed via AWS CDK (Python) and 
 │       └── master.{env}.yaml     # Master realm env overrides
 ├── bin/apply-config.py           # Lambda invocation script for config deployment
 ├── set-email-whitelist.sh        # Email whitelist management utility
+├── set-invitation-codes.sh       # Invitation code management utility
 ├── docker-compose.yaml           # Local development
 └── .github/workflows/            # CI/CD pipelines
 ```
@@ -114,6 +115,7 @@ The following service accounts are configured for automated API access:
 
 - `service-account-airflow-stac-etl` — Admin role on the `stac` client, used by Airflow for STAC ETL operations.
 - `service-account-airflow-ingest-api-etl` — Admin role on the `ingest-api` client, used by Airflow for ingest ETL operations.
+- `service-account-credits-admin` — `manage-users`, `view-users`, `query-groups`, `view-realm` and `manage-realm` on `realm-management`, used by the credit service to sync users and groups and to register per-project invitation codes (see [Invitation Code Management](#invitation-code-management)).
 
 ### Creating Clients
 
@@ -345,6 +347,7 @@ Custom SPIs are Java/Maven projects in `keycloak/providers/`. They are compiled 
 |---|---|
 | `github-org-identity-provider` | Custom GitHub identity provider that validates organization and team membership |
 | `email-whitelist-authenticator` | Authentication flow step that validates user emails against a whitelist stored in realm attributes (`ssoEmailWhitelist`). Supports exact emails and wildcard domains (e.g. `*@nasa.gov`) |
+| `invitation-code-validator` | Registration form step (`invitation-code-validation`) that requires a valid, enabled code from the `invitation_codes` realm attribute and joins the new user to the code's groups |
 
 ### Developing SPIs
 
@@ -379,6 +382,32 @@ The `set-email-whitelist.sh` script manages this whitelist via the Keycloak Admi
 
 # Set whitelist from file (one email per line)
 ./set-email-whitelist.sh --host https://keycloak.example.com --username admin --password secret --file emails.txt
+```
+
+## Invitation Code Management
+
+Self-registration (the `registration with invitation code` flow) requires an invitation code. Codes live in the `invitation_codes` realm attribute as one JSON object keyed by code:
+
+```json
+{
+  "GUEST2024": {"groupNames": ["Guest Users - Basic"], "enabled": true, "description": "Basic guest access"},
+  "K7Q2M9XR4TPA": {"groupNames": ["credit-project-<id>", "Credit Users"], "enabled": true, "description": "Credit project: Example", "projectId": "<id>"}
+}
+```
+
+Codes are reusable and never expire; only `enabled` turns one off. On registration the user joins every group in `groupNames` (matched by name; a group that doesn't exist is skipped).
+
+The credit service creates one code and one `credit-project-<id>` group per project, and marks its entries with `projectId`. Codes created any other way have no `projectId`, and the credit service never changes them. Leave `projectId` entries to the credit service.
+
+The `set-invitation-codes.sh` script manages codes via the Keycloak Admin API. Requires `jq`. Prefer `--add`, `--remove`, `--enable` and `--disable`: `--json` and `--file` replace the whole map and would delete the credit service's project codes.
+
+```sh
+# View current codes
+./set-invitation-codes.sh --host https://keycloak.example.com --username admin --password secret
+
+# Add a code joining one group
+./set-invitation-codes.sh --host https://keycloak.example.com --username admin --password secret \
+  --add GUEST2024 --group "Guest Users - Basic" --description "Basic guest access"
 ```
 
 ## Deployment

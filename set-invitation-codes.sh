@@ -9,6 +9,11 @@ View or update guest registration invitation codes on a Keycloak realm.
 Codes are stored as the 'invitation_codes' realm attribute (JSON).
 If no action flag is provided, the current codes are displayed.
 
+Codes carrying a "projectId" are created and managed by the credit service
+(one per credit project). Codes made here never have one. --json and --file
+replace the whole map and would delete those project codes: prefer --add,
+--remove, --enable and --disable, and leave projectId entries alone.
+
 Required:
   --host       URL     Keycloak host URL (e.g. https://keycloak.example.com)
   --username   USER    Admin username

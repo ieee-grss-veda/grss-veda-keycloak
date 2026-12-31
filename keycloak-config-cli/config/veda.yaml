@@ -15,16 +15,19 @@ registrationFlow: registration with invitation code
 verifyEmail: true
 browserFlow: browser
 
-# Required for the UPDATE_PASSWORD action-email link (admin-invited users,
-# password resets) to route into the credential-reset form instead of the
-# plain login form — which the invitee can never pass, having no credentials
-# yet. Also enables the ordinary self-service "forgot password" link.
+# Required for the UPDATE_PASSWORD action-email link (password resets, and
+# action emails an admin sends to an account with no password yet) to route
+# into the credential-reset form instead of the plain login form, which such
+# an account can never pass. Also enables the self-service "forgot password"
+# link. (New credit-service users now self-register with a project code.)
 resetPasswordAllowed: true
 
 # Invitation codes for guest user registration are managed via Admin REST API
 # (not declared here — config-cli would overwrite runtime changes on each deploy).
 # Use set-invitation-codes.sh to view/update codes.
-# JSON format: {"CODE": {"groupName": "Group Name", "enabled": true, "description": "..."}}
+# JSON format: {"CODE": {"groupNames": ["Group Name"], "enabled": true, "description": "..."}}
+# Entries carrying a "projectId" are owned by the credit service (one per credit
+# project, joining its credit-project-<id> group); leave those to it.
 
 # SMTP server for email verification and notifications
 # Set SMTP_* env vars per environment (GitHub Actions secrets / docker-compose)
@@ -311,6 +314,9 @@ clients:
       - roles
       - basic
       - email
+      # The credit service reads the groups claim to turn a project invite-code
+      # registration (membership of a credit-project-<id> group) into project access.
+      - groups
     protocolMappers:
       # Emit the user's `credits` client roles as a flat top-level `roles` claim
       # (same pattern as the jupyterhub client). The Credit Console reads this to
@@ -715,3 +721,6 @@ users:
         - view-users
         - query-groups
         - view-realm
+        # Writes per-project entries into the invitation_codes realm attribute,
+        # which only a realm update (PUT /admin/realms/veda) can change.
+        - manage-realm
