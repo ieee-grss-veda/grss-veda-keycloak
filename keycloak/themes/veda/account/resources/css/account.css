@@ -80,6 +80,10 @@ body {
   --pf-v5-global--link--Color--hover: var(--veda-primary-hover);
   /* Toggle, logo and toolbar share one row at every width. */
   grid-template-columns: max-content max-content 1fr;
+  /* Stays reachable while the document scrolls. */
+  position: sticky;
+  top: 0;
+  z-index: var(--pf-v5-global--ZIndex--md);
   min-height: 80px;
   color: var(--veda-foreground);
   border-bottom: 1px solid var(--veda-border);
@@ -102,7 +106,18 @@ body {
 
 .pf-v5-c-page__sidebar {
   --pf-v5-c-page__sidebar--BackgroundColor: var(--veda-card-bg);
+  overflow: visible;
   border-right: 1px solid var(--veda-border);
+}
+
+/* The sidebar spans the full page height; its contents follow the scroll,
+   resting below the 80px header. */
+.pf-v5-c-page__sidebar > .pf-v5-c-page__sidebar-body {
+  position: sticky;
+  top: 80px;
+  flex-grow: 0;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
 }
 
 .pf-v5-c-nav {
