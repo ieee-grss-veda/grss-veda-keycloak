@@ -359,7 +359,13 @@ Custom SPIs are Java/Maven projects in `keycloak/providers/`. They are compiled 
 
 ## Themes
 
-Custom themes live in `keycloak/themes/veda/` and extend the default Keycloak theme. Currently provides custom login messages for the email whitelist authenticator.
+Custom themes live in `keycloak/themes/veda/` and extend the default Keycloak themes:
+
+- `login/`: sign-in, registration and email verification pages, including messages for the email whitelist authenticator
+- `account/`: account console (`/realms/veda/account`), including the Applications page
+- `email/`: verification emails
+
+Brand colors, font and radius are defined in `login/resources/css/tokens.css`. The account theme imports that file and uses the images in `login/resources/img/`, so changes there affect both.
 
 > [!TIP]
 > See the theme section in the [Server Developer Guide](https://www.keycloak.org/docs/latest/server_development/#_themes) for more details about how to create custom themes.
