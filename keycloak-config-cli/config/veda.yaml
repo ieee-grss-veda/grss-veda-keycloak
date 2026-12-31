@@ -6,6 +6,7 @@ realm: veda
 displayName: Applications
 displayNameHtml: GRSS VEDA Ecosystem
 loginTheme: veda
+accountTheme: veda
 emailTheme: veda
 
 # Enable guest user registration

@@ -1,0 +1,265 @@
+/* GRSS VEDA account console theme.
+   The account console is a React app built on PatternFly 5. Styling goes
+   through PatternFly variables and pf-v5-c-* classes; the app's own class
+   names are hashed per release and must not be used here. */
+
+@import url('../../../login/veda/css/tokens.css');
+
+/* ---------- PatternFly globals ---------- */
+
+:root {
+  --pf-v5-global--primary-color--100: var(--veda-primary);
+  --pf-v5-global--primary-color--200: var(--veda-primary-hover);
+  /* PatternFly swaps in the dark-* variants inside light page sections. */
+  --pf-v5-global--primary-color--dark-100: var(--veda-primary);
+  --pf-v5-global--active-color--100: var(--veda-primary);
+  --pf-v5-global--link--Color: var(--veda-primary);
+  --pf-v5-global--link--Color--hover: var(--veda-primary-hover);
+  --pf-v5-global--link--Color--dark: var(--veda-primary);
+  --pf-v5-global--link--Color--dark--hover: var(--veda-primary-hover);
+  --pf-v5-global--Color--100: var(--veda-foreground);
+  --pf-v5-global--Color--dark-100: var(--veda-foreground);
+  --pf-v5-global--Color--200: var(--veda-muted-fg);
+  --pf-v5-global--Color--dark-200: var(--veda-muted-fg);
+  --pf-v5-global--BorderColor--100: var(--veda-border);
+  --pf-v5-global--BorderColor--dark-100: var(--veda-border);
+  --pf-v5-global--danger-color--100: var(--veda-destructive);
+  --pf-v5-global--BorderRadius--sm: var(--veda-radius);
+  --pf-v5-global--FontFamily--text: var(--veda-font-family);
+  --pf-v5-global--FontFamily--heading: var(--veda-font-family);
+}
+
+/* ---------- Page shell ---------- */
+
+/* The document scrolls instead of the app's main pane, so the footer sits at
+   the viewport bottom on short pages and after the content on long ones. */
+body {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 100vh;
+  /* Same veiled texture as the login page. */
+  background-image:
+    linear-gradient(rgba(245, 245, 245, 0.85), rgba(245, 245, 245, 0.93)),
+    url('../../../login/veda/img/bg-texture.jpg');
+  background-position: center, center;
+  background-size: cover, cover;
+  background-repeat: no-repeat, no-repeat;
+  background-attachment: fixed, fixed;
+  background-color: var(--veda-bg);
+  color: var(--veda-foreground);
+  font-family: var(--veda-font-family);
+}
+
+#app {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  height: auto;
+}
+
+.pf-v5-c-page {
+  --pf-v5-c-page--BackgroundColor: transparent;
+  flex: 1 0 auto;
+  height: auto;
+}
+
+.keycloak__loading-container {
+  color: var(--veda-foreground);
+  background-color: transparent;
+}
+
+/* ---------- Header ---------- */
+
+.pf-v5-c-masthead {
+  --pf-v5-c-masthead--BackgroundColor: var(--veda-card-bg);
+  --pf-v5-global--Color--100: var(--veda-foreground);
+  --pf-v5-global--Color--200: var(--veda-muted-fg);
+  --pf-v5-global--BorderColor--100: var(--veda-border);
+  --pf-v5-global--link--Color: var(--veda-primary);
+  --pf-v5-global--link--Color--hover: var(--veda-primary-hover);
+  /* Toggle, logo and toolbar share one row at every width. */
+  grid-template-columns: max-content max-content 1fr;
+  /* Stays reachable while the document scrolls. */
+  position: sticky;
+  top: 0;
+  z-index: var(--pf-v5-global--ZIndex--md);
+  min-height: 80px;
+  color: var(--veda-foreground);
+  border-bottom: 1px solid var(--veda-border);
+}
+
+.pf-v5-c-masthead__content {
+  grid-column: 3;
+}
+
+.pf-v5-c-masthead__brand img {
+  height: 48px;
+}
+
+.pf-v5-c-masthead .pf-v5-c-button.pf-m-plain,
+.pf-v5-c-masthead .pf-v5-c-menu-toggle {
+  color: var(--veda-foreground);
+}
+
+/* ---------- Navigation ---------- */
+
+.pf-v5-c-page__sidebar {
+  --pf-v5-c-page__sidebar--BackgroundColor: var(--veda-card-bg);
+  overflow: visible;
+  border-right: 1px solid var(--veda-border);
+}
+
+/* The sidebar spans the full page height; its contents follow the scroll,
+   resting below the 80px header. */
+.pf-v5-c-page__sidebar > .pf-v5-c-page__sidebar-body {
+  position: sticky;
+  top: 80px;
+  flex-grow: 0;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+
+.pf-v5-c-nav {
+  --pf-v5-c-nav__item--before--BorderColor: var(--veda-border);
+}
+
+.pf-v5-c-nav__link,
+.pf-v5-c-nav__link:hover,
+.pf-v5-c-nav__link:focus {
+  color: var(--veda-foreground);
+}
+
+.pf-v5-c-nav__link::before {
+  border-color: var(--veda-border);
+}
+
+.pf-v5-c-nav__link:hover,
+.pf-v5-c-nav__link:focus {
+  background-color: rgba(var(--veda-primary-rgb), 0.05);
+}
+
+.pf-v5-c-nav__link.pf-m-current,
+.pf-v5-c-nav__link.pf-m-current:hover,
+.pf-v5-c-nav__link.pf-m-current:focus {
+  color: var(--veda-primary);
+  font-weight: 500;
+  background-color: rgba(var(--veda-primary-rgb), 0.08);
+}
+
+.pf-v5-c-nav__link.pf-m-current::after,
+.pf-v5-c-nav__link.pf-m-current:hover::after {
+  border-color: var(--veda-primary);
+}
+
+/* ---------- Content card ---------- */
+
+.pf-v5-c-page__main {
+  align-self: start;
+  margin: 24px;
+  overflow: visible;
+  background: var(--veda-card-bg);
+  border: 1px solid var(--veda-border);
+  border-radius: var(--veda-radius);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.pf-v5-c-page__main-section {
+  background-color: transparent;
+}
+
+.pf-v5-c-page__main h1 {
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.pf-v5-c-page__main h1 + p {
+  color: var(--veda-muted-fg);
+  font-size: 0.875rem;
+}
+
+/* ---------- Controls ---------- */
+
+.pf-v5-c-button {
+  --pf-v5-c-button--BorderRadius: var(--veda-radius);
+}
+
+.pf-v5-c-button::after,
+.pf-v5-c-menu-toggle,
+.pf-v5-c-menu-toggle::before,
+.pf-v5-c-menu-toggle::after {
+  border-radius: var(--veda-radius);
+}
+
+.pf-v5-c-menu-toggle::before,
+.pf-v5-c-menu-toggle::after {
+  border-color: var(--veda-border);
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--veda-input-bg);
+  --pf-v5-c-form-control--before--BorderTopColor: var(--veda-border);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--veda-border);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--veda-border);
+  --pf-v5-c-form-control--after--BorderBottomColor: var(--veda-border);
+  overflow: hidden;
+  border-radius: var(--veda-radius);
+}
+
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  border-radius: var(--veda-radius);
+}
+
+.pf-v5-c-form-control:focus-within {
+  box-shadow: 0 0 0 3px var(--veda-primary-ring);
+}
+
+/* Inset because PatternFly clips overflow on the sidebar and on nav items. */
+.pf-v5-c-nav__link:focus-visible {
+  outline: 2px solid var(--veda-primary);
+  outline-offset: -2px;
+}
+
+a:focus-visible,
+.pf-v5-c-button:focus-visible,
+.pf-v5-c-menu-toggle:focus-visible,
+.pf-v5-c-menu__item:focus-visible {
+  outline: 2px solid var(--veda-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Footer ---------- */
+
+.veda-footer {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px;
+  font-family: var(--veda-font-family);
+  background: var(--veda-card-bg);
+  border-top: 1px solid var(--veda-border);
+}
+
+.veda-footer__container {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.veda-footer__logo {
+  display: block;
+  width: 100%;
+  max-width: 120px;
+  height: auto;
+}
+
+.veda-footer__copy {
+  max-width: 540px;
+  margin: 0;
+  color: var(--veda-muted-fg);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
